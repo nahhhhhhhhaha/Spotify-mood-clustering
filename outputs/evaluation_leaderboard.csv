@@ -1,0 +1,7 @@
+model,params,sanity_status,is_valid,n_clusters,noise_ratio,balance_ratio,silhouette,davies_bouldin,calinski_harabasz,runtime_sec,cluster_sizes,composite_score
+K-Means (euc),K=4,PASS,True,4,0.0,0.2321,0.1536,1.8004,163.73,0.0408,405 | 351 | 150 | 94,100.0
+ManualHCA-Ward (euc),K=4,PASS,True,4,0.0,0.1747,0.1203,1.9468,124.93,3.0079,584 | 187 | 127 | 102,66.43
+ManualHCA-Average (cos),K=4,PASS,True,4,0.0,0.2354,0.1002,2.0683,116.18,2.6233,378 | 335 | 198 | 89,50.85
+ManualHCA-Complete (cos),K=4,PASS,True,4,0.0,0.4297,0.0295,2.4714,92.26,2.5717,391 | 272 | 169 | 168,0.0
+ManualHCA-Single (euc),K=4,FAIL: Cụm lớn nhất chiếm tỷ lệ quá cao (99.7% > 75%),False,4,0.0,0.001,0.3562,0.4345,5.29,2.5388,997 | 1 | 1 | 1,
+DBSCAN (euc),"eps=1.2, min=15",FAIL: Có ít hơn 2 cụm hợp lệ,False,1,0.697,1.0,,,,0.0224,303,
