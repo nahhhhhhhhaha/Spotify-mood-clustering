@@ -1,7 +1,7 @@
-model,params,sanity_status,is_valid,n_clusters,noise_ratio,balance_ratio,silhouette,davies_bouldin,calinski_harabasz,nmi_genre,stability_ari,runtime_sec,cluster_sizes,composite_score
-K-Means (euc),K=4,PASS,True,4,0.0,0.2378,0.1547,1.7921,132.5,0.1088,0.963,0.0622,328 | 281 | 113 | 78,100.0
-ManualHCA-Ward (euc),K=4,PASS,True,4,0.0,0.1935,0.1358,1.9577,106.84,0.0829,0.3952,1.068,434 | 197 | 85 | 84,76.82
-ManualHCA-Average (cos),K=4,PASS,True,4,0.0,0.2535,0.1261,1.9877,103.7,0.0724,0.5173,0.829,359 | 245 | 105 | 91,71.63
-ManualHCA-Complete (cos),K=4,PASS,True,4,0.0,0.4536,0.0062,2.5853,67.38,0.0907,0.2106,0.7927,280 | 241 | 152 | 127,-0.0
-ManualHCA-Single (euc),K=4,FAIL: Chaining effect (1 cụm chiếm 99.6%),False,4,0.0,0.0013,0.3522,0.4373,5.2,0.0078,,0.8035,797 | 1 | 1 | 1,
-DBSCAN (euc),"eps=1.2, min=15",FAIL: < 2 cụm hợp lệ,False,1,0.7325,1.0,,,,,,0.0062,214,
+model,params,sanity_status,is_valid,n_clusters,noise_ratio,balance_ratio,silhouette,davies_bouldin,calinski_harabasz,runtime_sec,cluster_sizes,composite_score
+K-Means (euc),K=4,PASS,True,4,0.0,0.2321,0.1536,1.8004,163.73,0.0408,405 | 351 | 150 | 94,100.0
+ManualHCA-Ward (euc),K=4,PASS,True,4,0.0,0.1747,0.1203,1.9468,124.93,3.0079,584 | 187 | 127 | 102,66.43
+ManualHCA-Average (cos),K=4,PASS,True,4,0.0,0.2354,0.1002,2.0683,116.18,2.6233,378 | 335 | 198 | 89,50.85
+ManualHCA-Complete (cos),K=4,PASS,True,4,0.0,0.4297,0.0295,2.4714,92.26,2.5717,391 | 272 | 169 | 168,0.0
+ManualHCA-Single (euc),K=4,FAIL: Cụm lớn nhất chiếm tỷ lệ quá cao (99.7% > 75%),False,4,0.0,0.001,0.3562,0.4345,5.29,2.5388,997 | 1 | 1 | 1,
+DBSCAN (euc),"eps=1.2, min=15",FAIL: Có ít hơn 2 cụm hợp lệ,False,1,0.697,1.0,,,,0.0224,303,
