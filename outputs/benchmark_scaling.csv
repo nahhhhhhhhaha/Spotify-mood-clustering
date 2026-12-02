@@ -1,0 +1,4 @@
+n_samples,manual_runtime_sec,sklearn_runtime_sec,slowdown_factor,ari_vs_sklearn
+300,0.0592,0.0165,3.6,1.0
+600,0.4729,0.004,118.2,1.0
+1200,3.31,0.0137,241.6,1.0
