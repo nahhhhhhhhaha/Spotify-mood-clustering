@@ -1,0 +1,16 @@
+model,params,sanity_status,is_valid,n_clusters,noise_ratio,balance_ratio,silhouette,davies_bouldin,calinski_harabasz,runtime_sec,cluster_sizes,composite_score
+K-Means (euc),K=4,PASS,True,4,0.0,0.4001,0.2535,1.27,1935.34,0.0334,1707 | 1418 | 1192 | 683,99.72
+K-Means (euc),K=5,PASS,True,5,0.0,0.3033,0.2489,1.2628,1745.84,0.0476,1520 | 1272 | 1071 | 676 | 461,92.38
+K-Means (euc),K=6,PASS,True,6,0.0,0.2876,0.2335,1.3075,1641.51,0.0574,1422 | 956 | 906 | 713 | 594 | 409,82.75
+ManualHCA-Average (cos),K=4,PASS,True,4,0.0,0.5471,0.196,1.3894,1399.29,0.0029,1508 | 1347 | 1320 | 825,60.72
+ManualHCA-Average (cos),K=5,PASS,True,5,0.0,0.4218,0.2059,1.4194,1339.96,0.0036,1508 | 1347 | 825 | 684 | 636,60.47
+ManualHCA-Ward (euc),K=4,PASS,True,4,0.0,0.2905,0.1887,1.5051,1524.8,0.0045,1928 | 1337 | 1175 | 560,58.35
+ManualHCA-Complete (cos),K=4,PASS,True,4,0.0,0.3069,0.1734,1.35,1370.96,0.0031,1802 | 1362 | 1283 | 553,54.74
+ManualHCA-Ward (euc),K=5,PASS,True,5,0.0,0.4188,0.1804,1.5641,1392.29,0.0033,1337 | 1175 | 1165 | 763 | 560,49.3
+ManualHCA-Average (cos),K=6,PASS,True,6,0.0,0.071,0.185,1.3949,1155.08,0.0042,1508 | 1347 | 825 | 636 | 577 | 107,49.21
+ManualHCA-Ward (euc),K=6,PASS,True,6,0.0,0.4766,0.1525,1.4981,1296.62,0.0037,1175 | 1165 | 763 | 732 | 605 | 560,40.57
+ManualHCA-Complete (cos),K=5,PASS,True,5,0.0,0.406,0.1276,1.5044,1186.27,0.0036,1362 | 1283 | 998 | 804 | 553,29.45
+ManualHCA-Complete (cos),K=6,PASS,True,6,0.0,0.431,0.1153,2.0481,1032.02,0.0042,1283 | 998 | 804 | 710 | 652 | 553,0.0
+ManualHCA-Single (euc),K=4,FAIL: Cụm lớn nhất chiếm tỷ lệ quá cao (99.9% > 75%),False,4,0.0,0.0002,0.3409,0.4205,5.02,0.0145,4997 | 1 | 1 | 1,
+ManualHCA-Single (euc),K=5,FAIL: Cụm lớn nhất chiếm tỷ lệ quá cao (99.9% > 75%),False,5,0.0,0.0002,0.3277,0.4144,5.17,0.0125,4996 | 1 | 1 | 1 | 1,
+ManualHCA-Single (euc),K=6,FAIL: Cụm lớn nhất chiếm tỷ lệ quá cao (99.9% > 75%),False,6,0.0,0.0002,0.2883,0.4423,4.8,0.0115,4995 | 1 | 1 | 1 | 1 | 1,
