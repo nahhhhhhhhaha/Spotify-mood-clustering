@@ -107,7 +107,7 @@ def run_scaling_benchmark(
 
 def run_metrics_benchmark(
     X: np.ndarray,
-    k_values: tuple[int, ...] | list[int] = (4,),
+    k_values: tuple[int, ...] | list[int] = (4, 5, 6),
     dbscan_configs: tuple[tuple[str, float, int], ...] | list[tuple[str, float, int]] = (
         ("euclidean", 0.8, 15),
         ("euclidean", 1.0, 15),
