@@ -162,3 +162,33 @@ def plot_cluster_genre_heatmap(
     fig.tight_layout()
     _save_if_requested(fig, save_path)
     return fig
+
+
+def plot_cluster_profiles_heatmap(
+    X: np.ndarray,
+    cluster_labels: np.ndarray,
+    feature_names: Sequence[str],
+    title: str = "Mean Feature Profile per Mood Cluster (Z-score)",
+    save_path: str | Path | None = None,
+) -> plt.Figure:
+    """Plot mean standardized feature values per cluster to interpret mood profiles."""
+    df_prof = pd.DataFrame(X, columns=list(feature_names))
+    df_prof["Cluster"] = np.asarray(cluster_labels)
+    cluster_means = df_prof.groupby("Cluster").mean()
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    sns.heatmap(
+        cluster_means,
+        annot=True,
+        fmt=".2f",
+        cmap="coolwarm",
+        center=0.0,
+        ax=ax,
+    )
+    ax.set_title(title)
+    ax.set_xlabel("Mood Features")
+    ax.set_ylabel("Cluster")
+
+    fig.tight_layout()
+    _save_if_requested(fig, save_path)
+    return fig

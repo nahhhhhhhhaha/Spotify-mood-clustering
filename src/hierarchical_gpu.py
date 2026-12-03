@@ -79,7 +79,7 @@ class ManualHierarchicalClusteringGPU:
 
     def __init__(
         self,
-        n_clusters: int = 6,
+        n_clusters: int = 4,
         linkage: str = "ward",
         metric: str = "euclidean",
         device: str = "auto",

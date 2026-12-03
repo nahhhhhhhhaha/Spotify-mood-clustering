@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
-from sklearn.metrics import adjusted_rand_score
+from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from sklearn.model_selection import train_test_split
 
 from src.hierarchical import ManualHierarchicalClustering
@@ -25,13 +25,13 @@ def _validate_features(X: np.ndarray) -> np.ndarray:
 
 def run_scaling_benchmark(
     X: np.ndarray,
-    sample_sizes: tuple[int, ...] | list[int] = (300, 600, 1200),
+    sample_sizes: tuple[int, ...] | list[int] = (300, 600, 1200, 2500, 5000),
     n_clusters: int = 4,
     stratify_labels: np.ndarray | pd.Series | None = None,
     random_state: int = 42,
     output_dir: str | Path | None = None,
 ) -> pd.DataFrame:
-    """So sánh thời gian chạy và mức độ tương đồng phân cụm theo kích thước mẫu."""
+    """So sánh thời gian chạy và các chỉ số nội tại (không dùng ARI) theo kích thước mẫu."""
     X = _validate_features(X)
     if not sample_sizes:
         raise ValueError("sample_sizes phải chứa ít nhất một kích thước mẫu.")
@@ -49,7 +49,7 @@ def run_scaling_benchmark(
         if stratify_labels.ndim != 1 or len(stratify_labels) != len(X):
             raise ValueError("stratify_labels phải là mảng 1 chiều, có một nhãn cho mỗi dòng của X.")
 
-    print("=== 1. SO SÁNH THỜI GIAN THEO KÍCH THƯỚC MẪU (THUẬT TOÁN TỰ CÀI ĐẶT VÀ SKLEARN) ===")
+    print("=== 1. SO SÁNH THỜI GIAN & CHỈ SỐ NỘI TẠI THEO KÍCH THƯỚC MẪU (MANUAL VS SKLEARN) ===")
     records = []
     rng = np.random.default_rng(random_state)
 
@@ -72,15 +72,29 @@ def run_scaling_benchmark(
         sk_model = AgglomerativeClustering(n_clusters=n_clusters, linkage="ward", metric="euclidean")
         labels_sk, t_sk = run_timed_experiment(sk_model.fit_predict, X_sub)
 
-        ari = round(float(adjusted_rand_score(labels_man, labels_sk)), 4)
+        sil_man = round(float(silhouette_score(X_sub, labels_man)), 4)
+        sil_sk = round(float(silhouette_score(X_sub, labels_sk)), 4)
+        dbi_man = round(float(davies_bouldin_score(X_sub, labels_man)), 4)
+        dbi_sk = round(float(davies_bouldin_score(X_sub, labels_sk)), 4)
+        chi_man = round(float(calinski_harabasz_score(X_sub, labels_man)), 2)
+        chi_sk = round(float(calinski_harabasz_score(X_sub, labels_sk)), 2)
         slowdown = round(t_man / max(t_sk, 1e-6), 1)
-        print(f"N={n:4d} | Manual: {t_man:7.4f}s | scikit-learn: {t_sk:7.4f}s | Chậm hơn: {slowdown:5.1f} lần | ARI: {ari}")
+
+        print(
+            f"N={n:4d} | Manual: {t_man:6.3f}s (Sil={sil_man:.4f}, DBI={dbi_man:.4f}) "
+            f"| Sklearn: {t_sk:6.3f}s (Sil={sil_sk:.4f}, DBI={dbi_sk:.4f}) | Chậm hơn: {slowdown:5.1f}x"
+        )
         records.append({
             "n_samples": n,
             "manual_runtime_sec": t_man,
             "sklearn_runtime_sec": t_sk,
             "slowdown_factor": slowdown,
-            "ari_vs_sklearn": ari,
+            "manual_silhouette": sil_man,
+            "sklearn_silhouette": sil_sk,
+            "manual_dbi": dbi_man,
+            "sklearn_dbi": dbi_sk,
+            "manual_chi": chi_man,
+            "sklearn_chi": chi_sk,
         })
 
     result = pd.DataFrame(records)
@@ -93,10 +107,10 @@ def run_scaling_benchmark(
 
 def run_metrics_benchmark(
     X: np.ndarray,
-    k_values: tuple[int, ...] | list[int] = (4, 5, 6),
+    k_values: tuple[int, ...] | list[int] = (4,),
     dbscan_configs: tuple[tuple[str, float, int], ...] | list[tuple[str, float, int]] = (
-        ("euclidean", 1.2, 15),
-        ("euclidean", 1.4, 15),
+        ("euclidean", 0.8, 15),
+        ("euclidean", 1.0, 15),
         ("cosine", 0.08, 15),
     ),
     random_state: int = 42,

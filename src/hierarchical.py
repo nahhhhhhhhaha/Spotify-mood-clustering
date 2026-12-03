@@ -1,4 +1,4 @@
-"""Manual implementation of Agglomerative Hierarchical Clustering.
+"""Manual implementation of Agglomerative Hierarchical Clustering (Optimized O(N^2)).
 
 Supports four linkage criteria:
 - single:   min_{a in A, b in B} d(a, b)
@@ -13,6 +13,7 @@ Supports three distance metrics:
 """
 
 from __future__ import annotations
+
 import numpy as np
 
 
@@ -27,23 +28,34 @@ def _normalize_metric(metric: str) -> str:
     return "manhattan" if metric_lower == "l1" else metric_lower
 
 
-def compute_distance_matrix(X: np.ndarray, metric: str = "euclidean") -> np.ndarray:
+def compute_distance_matrix(
+    X: np.ndarray,
+    metric: str = "euclidean",
+    chunk_size: int = 512,
+) -> np.ndarray:
     """Compute pairwise distance matrix of shape (n_samples, n_samples).
 
-    Parameters
-    ----------
-    X : np.ndarray of shape (n_samples, n_features)
-    metric : {'euclidean', 'manhattan', 'l1', 'cosine'}, default='euclidean'
+    Uses row-chunked differences for Euclidean and Manhattan so memory stays
+    O(N^2) instead of allocating an O(N^2 * D) intermediate 3D tensor.
     """
     X = np.asarray(X, dtype=float)
     canonical_metric = _normalize_metric(metric)
+    n = X.shape[0]
 
     if canonical_metric == "euclidean":
-        diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
-        dist_matrix = np.sqrt(np.sum(diff ** 2, axis=-1))
+        dist_matrix = np.empty((n, n), dtype=float)
+        for start in range(0, n, chunk_size):
+            end = min(start + chunk_size, n)
+            diff = X[start:end, np.newaxis, :] - X[np.newaxis, :, :]
+            dist_matrix[start:end] = np.sqrt(np.sum(diff * diff, axis=-1))
+        np.fill_diagonal(dist_matrix, 0.0)
     elif canonical_metric == "manhattan":
-        diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
-        dist_matrix = np.sum(np.abs(diff), axis=-1)
+        dist_matrix = np.empty((n, n), dtype=float)
+        for start in range(0, n, chunk_size):
+            end = min(start + chunk_size, n)
+            diff = X[start:end, np.newaxis, :] - X[np.newaxis, :, :]
+            dist_matrix[start:end] = np.sum(np.abs(diff), axis=-1)
+        np.fill_diagonal(dist_matrix, 0.0)
     else:  # cosine
         norms = np.linalg.norm(X, axis=1, keepdims=True)
         safe_norms = np.where(norms == 0.0, 1.0, norms)
@@ -58,11 +70,15 @@ def compute_distance_matrix(X: np.ndarray, metric: str = "euclidean") -> np.ndar
 class ManualHierarchicalClustering:
     """Agglomerative Hierarchical Clustering implemented from scratch using NumPy.
 
+    Uses an in-place distance matrix, vectorized Lance-Williams row updates,
+    and a per-row nearest-neighbor cache (nn_idx / nn_dist) to reduce runtime
+    complexity from naive O(N^3) down to O(N^2) in typical/reducible cases.
+
     Parameters
     ----------
-    n_clusters : int, default=6
+    n_clusters : int, default=4
         Number of clusters to extract when calling `fit_predict`
-        (default 6 matches the 6 `playlist_genre` categories in spotify_songs.csv).
+        (default 4 corresponds to 4 music mood clusters).
     linkage : {'single', 'complete', 'average', 'ward'}, default='ward'
         Linkage criterion used to compute inter-cluster distances.
     metric : {'euclidean', 'manhattan', 'l1', 'cosine'}, default='euclidean'
@@ -72,7 +88,7 @@ class ManualHierarchicalClustering:
 
     def __init__(
         self,
-        n_clusters: int = 6,
+        n_clusters: int = 4,
         linkage: str = "ward",
         metric: str = "euclidean",
     ) -> None:
@@ -107,73 +123,95 @@ class ManualHierarchicalClustering:
         self.n_samples_ = n
 
         # Initial pairwise distances between singleton clusters 0..n-1.
-        # Note: For Ward linkage, sqrt(2 * 1 * 1 / (1 + 1)) * ||x_i - x_j|| = ||x_i - x_j||,
-        # so the initial distance matrix is also Euclidean distance.
+        # For Ward linkage, sqrt(2 * 1 * 1 / (1 + 1)) * ||x_i - x_j|| = ||x_i - x_j||.
         dist = compute_distance_matrix(X, metric=self.metric)
         np.fill_diagonal(dist, np.inf)
 
-        # Track active cluster slots: slot idx -> (global_cluster_id, cluster_size)
         active_ids = list(range(n))
-        cluster_sizes = np.ones(n, dtype=int)
+        cluster_sizes = np.ones(n, dtype=float)
         active_mask = np.ones(n, dtype=bool)
+
+        # Nearest-neighbor cache per row: finding the global minimum takes O(N) instead of O(N^2)
+        nn_idx = np.argmin(dist, axis=1)
+        nn_dist = dist[np.arange(n), nn_idx]
 
         linkage_rows = []
         next_cluster_id = n
 
-        for _ in range(n - 1):
-            # Mask inactive rows/cols with inf so we only pick among active clusters
-            masked_dist = dist.copy()
-            masked_dist[~active_mask, :] = np.inf
-            masked_dist[:, ~active_mask] = np.inf
-
-            # Find closest pair of active clusters (i, j)
-            flat_idx = int(np.argmin(masked_dist))
-            i, j = divmod(flat_idx, n)
+        for step in range(n - 1):
+            # 1. Pick closest active pair (i, j) in O(N)
+            i = int(np.argmin(nn_dist))
+            j = int(nn_idx[i])
             if i > j:
                 i, j = j, i
-            min_dist = float(masked_dist[i, j])
+            min_dist = float(nn_dist[i])
 
             id_i, id_j = active_ids[i], active_ids[j]
-            size_i, size_j = int(cluster_sizes[i]), int(cluster_sizes[j])
+            size_i = float(cluster_sizes[i])
+            size_j = float(cluster_sizes[j])
             new_size = size_i + size_j
 
-            # Record merge step: [cluster_1, cluster_2, distance, new_cluster_size]
             c1, c2 = (id_i, id_j) if id_i < id_j else (id_j, id_i)
-            linkage_rows.append([c1, c2, min_dist, new_size])
+            linkage_rows.append([c1, c2, min_dist, int(new_size)])
 
-            # Update distances from the merged cluster (stored in slot i) to all other active slots k
-            for k in range(n):
-                if not active_mask[k] or k == i or k == j:
-                    continue
+            # 2. Vectorized Lance-Williams update for merged cluster stored in slot i (O(N))
+            d_ik = np.where(active_mask, dist[i], 0.0)
+            d_jk = np.where(active_mask, dist[j], 0.0)
 
-                d_ik = dist[i, k]
-                d_jk = dist[j, k]
-                size_k = int(cluster_sizes[k])
+            if self.linkage == "single":
+                new_row = np.minimum(d_ik, d_jk)
+            elif self.linkage == "complete":
+                new_row = np.maximum(d_ik, d_jk)
+            elif self.linkage == "average":
+                new_row = (size_i * d_ik + size_j * d_jk) / new_size
+            else:  # ward
+                numerator = (
+                    (size_i + cluster_sizes) * (d_ik * d_ik)
+                    + (size_j + cluster_sizes) * (d_jk * d_jk)
+                    - cluster_sizes * (min_dist * min_dist)
+                )
+                new_row = np.sqrt(np.maximum(numerator, 0.0) / (new_size + cluster_sizes))
 
-                if self.linkage == "single":
-                    new_d = min(d_ik, d_jk)
-                elif self.linkage == "complete":
-                    new_d = max(d_ik, d_jk)
-                elif self.linkage == "average":
-                    new_d = (size_i * d_ik + size_j * d_jk) / new_size
-                elif self.linkage == "ward":
-                    # Lance-Williams recurrence for Ward's minimum variance distance
-                    numerator = (
-                        (size_i + size_k) * (d_ik ** 2)
-                        + (size_j + size_k) * (d_jk ** 2)
-                        - size_k * (min_dist ** 2)
-                    )
-                    new_d = float(np.sqrt(max(numerator, 0.0) / (new_size + size_k)))
+            new_row[~active_mask] = np.inf
+            new_row[i] = np.inf
+            new_row[j] = np.inf
 
-                dist[i, k] = new_d
-                dist[k, i] = new_d
+            # Update distance matrix in-place (no full matrix copy) and deactivate slot j
+            dist[i, :] = new_row
+            dist[:, i] = new_row
+            dist[j, :] = np.inf
+            dist[:, j] = np.inf
 
-            # Slot i now represents the newly merged cluster; slot j is deactivated
+            active_mask[j] = False
             active_ids[i] = next_cluster_id
             cluster_sizes[i] = new_size
-            dist[i, i] = np.inf
-            active_mask[j] = False
+            nn_dist[j] = np.inf
             next_cluster_id += 1
+
+            # 3. Incrementally update nearest-neighbor cache
+            if step < n - 2:
+                if self.linkage == "single":
+                    # Single linkage satisfies d(i U j, r) = min(d(i, r), d(j, r)), so any row
+                    # whose nearest neighbor was j now points to i at the exact same distance.
+                    nn_idx[active_mask & (nn_idx == j)] = i
+                else:
+                    invalid_mask = active_mask & ((nn_idx == i) | (nn_idx == j))
+                    invalid_mask[i] = False
+
+                    better_mask = active_mask & (~invalid_mask) & (new_row < nn_dist)
+                    better_mask[i] = False
+                    nn_dist[better_mask] = new_row[better_mask]
+                    nn_idx[better_mask] = i
+
+                    affected_rows = np.flatnonzero(invalid_mask)
+                    if len(affected_rows) > 0:
+                        sub_idx = np.argmin(dist[affected_rows], axis=1)
+                        nn_idx[affected_rows] = sub_idx
+                        nn_dist[affected_rows] = dist[affected_rows, sub_idx]
+
+                ni = int(np.argmin(dist[i]))
+                nn_idx[i] = ni
+                nn_dist[i] = dist[i, ni]
 
         self.linkage_matrix_ = np.array(linkage_rows, dtype=float)
         self.labels_ = self.get_labels(self.n_clusters)
@@ -188,10 +226,7 @@ class ManualHierarchicalClustering:
         if k < 1 or k > self.n_samples_:
             raise ValueError(f"n_clusters must be between 1 and {self.n_samples_}, got {k}.")
 
-        # Initially each sample is its own cluster
         clusters: dict[int, list[int]] = {idx: [idx] for idx in range(self.n_samples_)}
-
-        # Perform the first (n_samples - k) merges from linkage_matrix_
         n_merges = self.n_samples_ - k
         for step in range(n_merges):
             c1 = int(self.linkage_matrix_[step, 0])

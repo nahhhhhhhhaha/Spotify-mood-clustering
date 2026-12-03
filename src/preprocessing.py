@@ -13,6 +13,16 @@ import numpy as np
 import pandas as pd
 
 
+# 6 audio features cốt lõi dùng cho bài toán phân cụm theo Mood (4 clusters)
+MOOD_FEATURES: list[str] = [
+    "danceability",
+    "energy",
+    "loudness",
+    "acousticness",
+    "valence",
+    "tempo",
+]
+
 # 12 audio features số trong data/raw/spotify_songs.csv
 AUDIO_FEATURES: list[str] = [
     "danceability",
