@@ -1,4 +1,6 @@
-n_samples,manual_runtime_sec,sklearn_runtime_sec,slowdown_factor,ari_vs_sklearn
-300,0.0601,0.0176,3.4,1.0
-600,0.7263,0.0094,77.3,1.0
-1200,5.2761,0.0222,237.7,1.0
+n_samples,manual_runtime_sec,sklearn_runtime_sec,slowdown_factor,manual_silhouette,sklearn_silhouette,manual_dbi,sklearn_dbi,manual_chi,sklearn_chi
+300,0.0114,0.0217,0.5,0.1728,0.1728,1.5034,1.5034,72.86,72.86
+600,0.0343,0.0037,9.3,0.144,0.144,1.5609,1.5609,115.37,115.37
+1200,0.1057,0.0134,7.9,0.1271,0.1271,1.7137,1.7137,240.63,240.63
+2500,0.4621,0.0741,6.2,0.1398,0.1398,1.8514,1.8514,508.93,508.93
+5000,1.7211,0.3453,5.0,0.1171,0.1171,2.0291,2.0291,919.26,919.26
