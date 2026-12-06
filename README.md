@@ -31,8 +31,10 @@ This project uses a sample dataset containing Spotify tracks and their correspon
 Some relevant audio features may include:
 
 | Feature | Description |
-|---|---|
-
+|Danceability|---|
+|Energy|---|
+|Acousticness|---|
+|Valence|---|
 *Note: The actual features used will depend on the selected dataset and preprocessing results.*
 
 ##  Methodology
@@ -42,10 +44,9 @@ The project follows these main stages:
 1. **Data Inspection:** Examine dataset structure, data types, missing values, and duplicates.
 2. **Data Preprocessing:** Clean the dataset, select relevant audio features, and normalize or standardize numerical variables.
 3. **Sampling:** Select a representative sample for computational efficiency.
-4. **Exploratory Data Analysis:** Analyze feature distributions, correlations, and relationships between audio characteristics.
-5. **Hierarchical Clustering:** Apply agglomerative hierarchical clustering to group Spotify tracks.
-6. **Experiments and Evaluation:** Compare different linkage methods, distance metrics, and clustering configurations.
-7. **Cluster Interpretation:** Analyze cluster characteristics and explore their potential music mood representations.
+4. **Hierarchical Clustering:** Apply agglomerative hierarchical clustering to group Spotify tracks.
+5. **Experiments and Evaluation:** Compare different linkage methods, distance metrics, and clustering configurations.
+6. **Cluster Interpretation:** Analyze cluster characteristics and explore their potential music mood representations.
 
 ##  Technologies & Libraries
 
@@ -64,7 +65,7 @@ spotify-mood-clustering/
 ├── data/
 │   ├── raw/                 # Original dataset
 │   ├── processed/           # Cleaned and preprocessed data
-│   └── sampled/             # Sampled dataset for clustering
+│   └── samples/             # Sampled dataset for clustering
 │
 ├── notebooks/
 │   ├── 01_data_inspection.ipynb
