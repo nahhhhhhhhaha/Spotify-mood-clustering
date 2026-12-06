@@ -161,10 +161,10 @@ The project aims to produce:
 
 | No. | Full Name | Student ID |
 |---|---|---|
-| 1 | Phan Thanh My Huyen | 25520753 |
-| 2 | [Member 2] | [Student ID] |
-| 3 | [Member 3] | [Student ID] |
-| 4 | [Member 4] | [Student ID] |
+| 1 | Phan Thanh Mỹ Huyền | 25520753 |
+| 2 | Lê Thành Luân | 25521060 |
+| 3 | Đậu Nguyễn Công Minh | 25521087 |
+| 4 | Nguyễn Phúc Minh Thy | 25521845 |
 
 ## 📚 References (modify later)
 
